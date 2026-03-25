@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>24点游戏 | 四年级数学挑战</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: linear-gradient(145deg, #f9d56e 0%, #f8b551 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', 'Comic Neue', 'Poppins', 'Fredoka One', system-ui, -apple-system, sans-serif;
+            padding: 8px;
+        }
+
+        .game-box {
+            max-width: 550px;
+            width: 100%;
+            max-height: 98vh;
+            background: #fffbf0;
+            border-radius: 48px 40px 48px 40px;
+            box-shadow: 0 15px 25px rgba(0, 0, 0, 0.2);
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        .game-header {
+            background: #5e3a1f;
+            padding: 8px 12px 6px;
+            text-align: center;
+            border-bottom: 3px solid #ffaa33;
+        }
+        .game-title {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #ffefcf;
+            text-shadow: 1px 1px 0 #3a2a1a;
+        }
+        .game-creator {
+            font-size: 0.7rem;
+            color: #ffdd99;
+            margin-top: 2px;
+        }
+
+        .cards-panel {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding: 20px 12px 12px;
+            background: #fff3e0;
+            position: relative;
+        }
+        .num-card {
+            background: linear-gradient(145deg, #ffffff, #fff1dd);
+            width: 70px;
+            height: 85px;
+            border-radius: 20px;
+            box-shadow: 0 8px 12px -6px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            font-weight: 800;
+            font-family: 'Courier New', 'Segoe UI', monospace;
+            color: #b45f2b;
+            border: 2px solid #f7cd88;
+        }
+        @media (max-width: 450px) {
+            .num-card {
+                width: 60px;
+                height: 75px;
+                font-size: 2.5rem;
+            }
+            .cards-panel {
+                gap: 8px;
+                padding: 15px 8px 8px;
+            }
+        }
+
+        .stats-under-cards {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f7e8d4;
+            padding: 8px 20px;
+            margin: 0 12px 10px 12px;
+            border-radius: 40px;
+        }
+        .stat-badge {
+            background: #5e3a1f;
+            padding: 4px 16px;
+            border-radius: 40px;
+            font-size: 1rem;
+            font-weight: bold;
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+            color: #ffefcf;
+        }
+        .stat-badge span:first-child {
+            font-size: 0.75rem;
+        }
+        .stat-badge .value {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: #ffdd99;
+        }
+
+        .input-area {
+            background: #ffe5c4;
+            margin: 0 12px 12px 12px;
+            padding: 12px 12px 15px;
+            border-radius: 40px;
+        }
+        .formula-display {
+            background: #fef7e8;
+            border: 2px solid #f3bc6e;
+            border-radius: 40px;
+            padding: 8px 15px;
+            font-size: 1.2rem;
+            font-family: monospace;
+            font-weight: bold;
+            text-align: left;
+            color: #3b2a1f;
+            margin-bottom: 12px;
+            min-height: 55px;
+            word-break: break-all;
+        }
+
+        .custom-keyboard {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .key-row {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .key-btn {
+            background: #fae7bc;
+            border: none;
+            width: 52px;
+            padding: 8px 0;
+            font-size: 1.3rem;
+            font-weight: bold;
+            border-radius: 40px;
+            box-shadow: 0 3px 0 #c29a5e;
+            cursor: pointer;
+            transition: 0.05s linear;
+            font-family: monospace;
+            color: #4e3416;
+            text-align: center;
+        }
+        .key-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #c29a5e;
+        }
+        .key-wide {
+            width: 70px;
+            font-size: 1.1rem;
+            background: #ffcf91;
+        }
+        .key-del, .key-clear {
+            background: #ffb779;
+            font-size: 1rem;
+        }
+        @media (max-width: 450px) {
+            .key-btn {
+                width: 45px;
+                padding: 6px 0;
+                font-size: 1.2rem;
+            }
+            .key-wide {
+                width: 60px;
+            }
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        .action {
+            background: #ff9f4a;
+            padding: 8px 12px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            border-radius: 40px;
+            min-width: 70px;
+            box-shadow: 0 3px 0 #bd7a2e;
+            color: #2e241a;
+            cursor: pointer;
+            border: none;
+        }
+        .action:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #bd7a2e;
+        }
+        .submit-btn { background: #449944; color: white; box-shadow: 0 3px 0 #1f6e1f; }
+        .next-btn { background: #3a8cbb; color: white; box-shadow: 0 3px 0 #1f5a7a; }
+        .end-btn { background: #b5632e; color: white; }
+        .history-btn { background: #8b6b4d; color: white; }
+        .start-btn { background: #eb8c34; color: #302010; }
+
+        .message-area {
+            text-align: center;
+            padding: 8px 12px;
+            background: #ffe2b5;
+            margin: 0 12px 12px;
+            border-radius: 40px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            color: #b34e1a;
+            border: 1px solid #f7bc6c;
+            min-height: 55px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* 反馈浮层 */
+        @keyframes bounceLong {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3); }
+            20% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+            60% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(0.9); visibility: hidden; }
+        }
+
+        .confetti-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+            overflow: hidden;
+        }
+        .confetti {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background-color: #f00;
+            opacity: 0.8;
+            animation: fall 2.5s ease-out forwards;
+        }
+        @keyframes fall {
+            0% { transform: translateY(-20vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.6);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: #fff6e8;
+            width: 90%;
+            max-width: 450px;
+            border-radius: 40px;
+            padding: 16px;
+            text-align: center;
+            border: 4px solid #f7b05e;
+            max-height: 80%;
+            overflow-y: auto;
+        }
+        .modal-content h3 {
+            margin-top: 0;
+            font-size: 1.2rem;
+        }
+        .history-list {
+            font-size: 0.9rem;
+            margin: 12px 0;
+            background: #f5e3cc;
+            padding: 10px;
+            border-radius: 30px;
+            text-align: left;
+        }
+        .history-item {
+            border-bottom: 1px solid #e0c8a8;
+            padding: 8px 0;
+            font-size: 0.85rem;
+        }
+        .close-modal {
+            background: #f29b45;
+            display: inline-block;
+            margin-top: 8px;
+            padding: 6px 18px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+<div class="game-box">
+    <div class="game-header">
+        <div class="game-title">🎮 24点游戏 · 四年级版 🎮</div>
+        <div class="game-creator">✨ 长江学校 冷春艳 创作 ✨</div>
+    </div>
+
+    <div class="cards-panel" id="cardsArea" style="position: relative;">
+        <div class="num-card">?</div>
+        <div class="num-card">?</div>
+        <div class="num-card">?</div>
+        <div class="num-card">?</div>
+        <div id="dynamicFeedback" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); pointer-events: none; z-index: 20;"></div>
+    </div>
+
+    <div class="stats-under-cards">
+        <div class="stat-badge"><span>📖 第</span><span class="value" id="questionCount">0</span><span>题</span></div>
+        <div class="stat-badge"><span>⏱️ 用时</span><span class="value" id="timerDisplay">00:00</span></div>
+    </div>
+
+    <div class="input-area">
+        <div class="formula-display" id="formulaPreview">✨ 点击数字或键盘输入算式 ✨</div>
+        <div class="custom-keyboard">
+            <div class="key-row">
+                <button class="key-btn" data-val="7">7</button><button class="key-btn" data-val="8">8</button><button class="key-btn" data-val="9">9</button>
+                <button class="key-btn" data-val="+">+</button><button class="key-btn" data-val="-">-</button>
+            </div>
+            <div class="key-row">
+                <button class="key-btn" data-val="4">4</button><button class="key-btn" data-val="5">5</button><button class="key-btn" data-val="6">6</button>
+                <button class="key-btn" data-val="×">×</button><button class="key-btn" data-val="÷">÷</button>
+            </div>
+            <div class="key-row">
+                <button class="key-btn" data-val="1">1</button><button class="key-btn" data-val="2">2</button><button class="key-btn" data-val="3">3</button>
+                <button class="key-btn" data-val="(">(</button><button class="key-btn" data-val=")">)</button>
+            </div>
+            <div class="key-row">
+                <button class="key-btn" data-val="0">0</button>
+                <button class="key-btn key-wide" data-val="[">[</button>
+                <button class="key-btn key-wide" data-val="]">]</button>
+                <button class="key-btn key-del" id="delBtn">撤销</button>
+                <button class="key-btn key-clear" id="clearBtn">清除</button>
+            </div>
+        </div>
+        <div class="action-buttons">
+            <button class="action start-btn" id="startGameBtn">🎲 开始</button>
+            <button class="action submit-btn" id="submitBtn">✓ 提交</button>
+            <button class="action next-btn" id="nextBtn">⏩ 下一题</button>
+            <button class="action end-btn" id="endGameBtn">🏁 结束</button>
+            <button class="action history-btn" id="showHistoryBtn">📜 历史记录</button>
+        </div>
+    </div>
+    <div class="message-area" id="msgArea">💡 点击【开始】出题！数字1-10，除法必须能整除</div>
+</div>
+
+<!-- 历史记录弹窗 -->
+<div id="historyModal" class="modal">
+    <div class="modal-content">
+        <h3>📜 历史游戏记录（最近20次）</h3>
+        <div class="history-list" id="historyList"></div>
+        <div class="close-modal" id="closeHistoryBtn">关闭</div>
+    </div>
+</div>
+
+<script>
+    // ---------- 游戏状态 ----------
+    let currentNumbers = [];
+    let currentQuestionId = 0;
+    let gameActive = false;
+    let startTimestamp = null;
+    let timerInterval = null;
+    let currentInputExpr = "";
+    
+    let sessionTotalSubmits = 0;
+    let sessionCorrectCount = 0;
+    let sessionStartTime = null;
+    let sessionHistory = [];
+    
+    // 本次游戏已出过的题目（数字组合，排序后存储，确保不重复）
+    let usedQuestions = [];
+    
+    const questionCountSpan = document.getElementById('questionCount');
+    const timerDisplaySpan = document.getElementById('timerDisplay');
+    const formulaPreviewDiv = document.getElementById('formulaPreview');
+    const msgDiv = document.getElementById('msgArea');
+    const dynamicFeedbackDiv = document.getElementById('dynamicFeedback');
+    const cardsPanel = document.getElementById('cardsArea');
+    
+    function formatTime(secondsTotal) {
+        let mins = Math.floor(secondsTotal / 60);
+        let secs = Math.floor(secondsTotal % 60);
+        return `${mins.toString().padStart(2,'0')}:${secs.toString().padStart(2,'0')}`;
+    }
+    
+    function updateTimerUI() {
+        if (!gameActive || startTimestamp === null) {
+            timerDisplaySpan.innerText = "00:00";
+            return;
+        }
+        let elapsed = Math.floor((Date.now() - startTimestamp) / 1000);
+        timerDisplaySpan.innerText = formatTime(elapsed);
+    }
+    
+    function startTimer() {
+        if (timerInterval) clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+            if (gameActive && startTimestamp) updateTimerUI();
+            else if (!gameActive && startTimestamp) updateTimerUI();
+            else timerDisplaySpan.innerText = "00:00";
+        }, 200);
+    }
+    
+    function stopTimer() {
+        if (timerInterval) clearInterval(timerInterval);
+        timerInterval = null;
+        if(startTimestamp) updateTimerUI();
+    }
+    
+    // 检查是否有整数运算解法（所有中间步骤均为整数）
+    function hasIntegerSolution(nums) {
+        const eps = 1e-6;
+        // 递归搜索，要求每一步结果都是整数（除法必须整除）
+        function dfs(arr) {
+            if (arr.length === 1) return Math.abs(arr[0] - 24) < eps;
+            for (let i = 0; i < arr.length; i++) {
+                for (let j = i + 1; j < arr.length; j++) {
+                    let a = arr[i], b = arr[j];
+                    let rest = arr.filter((_, idx) => idx !== i && idx !== j);
+                    
+                    // 加法：整数
+                    let valAdd = a + b;
+                    if (dfs([...rest, valAdd])) return true;
+                    
+                    // 减法：整数
+                    let valSub1 = a - b;
+                    if (dfs([...rest, valSub1])) return true;
+                    let valSub2 = b - a;
+                    if (dfs([...rest, valSub2])) return true;
+                    
+                    // 乘法：整数
+                    let valMul = a * b;
+                    if (dfs([...rest, valMul])) return true;
+                    
+                    // 除法：必须能整除
+                    if (b !== 0 && a % b === 0) {
+                        let valDiv1 = a / b;
+                        if (dfs([...rest, valDiv1])) return true;
+                    }
+                    if (a !== 0 && b % a === 0) {
+                        let valDiv2 = b / a;
+                        if (dfs([...rest, valDiv2])) return true;
+                    }
+                }
+            }
+            return false;
+        }
+        return dfs(nums.map(n => Number(n)));
+    }
+    
+    // 生成不重复且有整数解的数字组合
+    function generateValidNumbers() {
+        const maxAttempts = 100;
+        for (let attempt = 0; attempt < maxAttempts; attempt++) {
+            let arr = [];
+            for (let i = 0; i < 4; i++) arr.push(Math.floor(Math.random() * 10) + 1); // 1-10
+            // 检查是否有整数运算解法
+            if (hasIntegerSolution(arr)) {
+                // 检查是否与本次已出题目重复（排序后比较）
+                const sortedKey = [...arr].sort((a,b)=>a-b).join(',');
+                if (!usedQuestions.includes(sortedKey)) {
+                    usedQuestions.push(sortedKey);
+                    return arr;
+                }
+            }
+        }
+        // 保底题目（经典可整数解）
+        const fallback = [3, 3, 8, 8];
+        const fallbackKey = fallback.sort((a,b)=>a-b).join(',');
+        if (!usedQuestions.includes(fallbackKey)) usedQuestions.push(fallbackKey);
+        return fallback;
+    }
+    
+    function updateCards(numbers) {
+        let cardDivs = cardsPanel.querySelectorAll('.num-card');
+        for (let i = 0; i < cardDivs.length; i++) {
+            if (i < numbers.length) cardDivs[i].innerText = numbers[i];
+            else cardDivs[i].innerText = '?';
+        }
+    }
+    
+    function clearFeedback() {
+        if (dynamicFeedbackDiv) dynamicFeedbackDiv.innerHTML = '';
+        const oldConfetti = document.querySelector('.confetti-container');
+        if(oldConfetti) oldConfetti.remove();
+    }
+    
+    function showConfetti() {
+        clearFeedback();
+        const container = document.createElement('div');
+        container.className = 'confetti-container';
+        document.body.appendChild(container);
+        for (let i = 0; i < 150; i++) {
+            const conf = document.createElement('div');
+            conf.className = 'confetti';
+            conf.style.left = Math.random() * 100 + '%';
+            conf.style.backgroundColor = `hsl(${Math.random() * 360}, 80%, 60%)`;
+            conf.style.width = Math.random() * 8 + 5 + 'px';
+            conf.style.height = Math.random() * 8 + 5 + 'px';
+            conf.style.animationDelay = Math.random() * 0.5 + 's';
+            container.appendChild(conf);
+        }
+        setTimeout(() => {
+            if(container && container.parentNode) container.remove();
+        }, 2500);
+    }
+    
+    function showGreatFeedback() {
+        if (dynamicFeedbackDiv) {
+            dynamicFeedbackDiv.innerHTML = `<div style="font-size: 3.8rem; font-weight: bold; background: rgba(255,215,0,0.95); padding: 8px 20px; border-radius: 60px; white-space: nowrap; box-shadow: 0 6px 15px rgba(0,0,0,0.2); border: 2px solid #ffaa33; animation: bounceLong 2.5s ease-out forwards;">🎉 你真棒! 🎉</div>`;
+        }
+        showConfetti();
+    }
+    
+    function showSadFeedback() {
+        if (dynamicFeedbackDiv) {
+            dynamicFeedbackDiv.innerHTML = `<div style="font-size: 4rem; font-weight: bold; background: rgba(255,200,200,0.95); padding: 8px 20px; border-radius: 60px; white-space: nowrap; box-shadow: 0 6px 15px rgba(0,0,0,0.2); border: 2px solid #ff8888; animation: bounceLong 2.5s ease-out forwards;">😭</div>`;
+        }
+    }
+    
+    function normalizeExpression(expr) {
+        let processed = expr.replace(/\[/g, '(').replace(/\]/g, ')');
+        processed = processed.replace(/×/g, '*').replace(/÷/g, '/');
+        return processed;
+    }
+    
+    function evaluateUserExpression(expr) {
+        let processed = normalizeExpression(expr);
+        if (!/^[\d+\-*/()\s]+$/.test(processed)) {
+            return { valid: false, error: "含有非法字符" };
+        }
+        try {
+            let result = eval(processed);
+            if (typeof result !== 'number' || isNaN(result) || !isFinite(result)) throw new Error();
+            return { valid: true, value: result };
+        } catch(e) {
+            return { valid: false, error: "算式不合法" };
+        }
+    }
+    
+    function checkUsedNumbers(expr, numbers) {
+        let processed = normalizeExpression(expr);
+        let numMatches = processed.match(/\d+/g);
+        if (!numMatches) return false;
+        let inputNums = numMatches.map(Number);
+        let expected = [...numbers].sort((a,b)=>a-b);
+        let actual = inputNums.sort((a,b)=>a-b);
+        if (expected.length !== actual.length) return false;
+        for(let i=0;i<expected.length;i++) {
+            if (expected[i] !== actual[i]) return false;
+        }
+        return true;
+    }
+    
+    function getSimpleSolution(nums) {
+        // 只返回一个整数解（用于提示）
+        function findExpr(arr) {
+            if(arr.length===1 && Math.abs(arr[0]-24)<0.001) return "";
+            for(let i=0;i<arr.length;i++){
+                for(let j=i+1;j<arr.length;j++){
+                    let x=arr[i], y=arr[j];
+                    let rest = arr.filter((_,idx)=>idx!==i && idx!==j);
+                    let ops = [
+                        {op:'+', val:x+y},
+                        {op:'-', val:x-y},
+                        {op:'-', val:y-x},
+                        {op:'*', val:x*y},
+                    ];
+                    // 只添加能整除的除法
+                    if(y !== 0 && x % y === 0) ops.push({op:'/', val:x/y});
+                    if(x !== 0 && y % x === 0) ops.push({op:'/', val:y/x});
+                    for(let op of ops){
+                        let subRes = findExpr([...rest, op.val]);
+                        if(subRes !== null){
+                            let expr = `(${x}${op.op}${y})`;
+                            if(subRes) expr = `(${expr}${subRes})`;
+                            else expr = `(${x}${op.op}${y})`;
+                            return expr;
+                        }
+                    }
+                }
+            }
+            return null;
+        }
+        let resultExpr = findExpr([...nums]);
+        if(resultExpr) return resultExpr.replace(/\*/g, '×').replace(/\//g, '÷');
+        return null;
+    }
+    
+    function saveCurrentSession() {
+        if (!sessionStartTime) return;
+        let durationSec = Math.floor((Date.now() - sessionStartTime) / 1000);
+        let accuracy = sessionTotalSubmits === 0 ? 0 : (sessionCorrectCount / sessionTotalSubmits * 100).toFixed(1);
+        let record = {
+            date: new Date().toLocaleString(),
+            duration: durationSec,
+            total: sessionTotalSubmits,
+            correct: sessionCorrectCount,
+            accuracy: accuracy
+        };
+        sessionHistory.unshift(record);
+        if (sessionHistory.length > 20) sessionHistory.pop();
+        try {
+            localStorage.setItem('twentyFourGameSessionHistory', JSON.stringify(sessionHistory));
+        } catch(e) {}
+    }
+    
+    function loadHistoryFromStorage() {
+        let stored = localStorage.getItem('twentyFourGameSessionHistory');
+        if(stored) {
+            try{
+                sessionHistory = JSON.parse(stored);
+                if(sessionHistory.length > 20) sessionHistory = sessionHistory.slice(0,20);
+            }catch(e){}
+        }
+    }
+    
+    function refreshQuestion() {
+        if (!gameActive) return;
+        currentNumbers = generateValidNumbers();
+        updateCards(currentNumbers);
+        currentInputExpr = "";
+        formulaPreviewDiv.innerHTML = `<span>📝 输入算式...</span>`;
+        msgDiv.innerHTML = "✨ 输入算式，用括号改变顺序~ 除法要能整除哦";
+    }
+    
+    function correctAndNext() {
+        sessionTotalSubmits++;
+        sessionCorrectCount++;
+        currentQuestionId++;
+        questionCountSpan.innerText = currentQuestionId;
+        setTimeout(() => {
+            if (gameActive) refreshQuestion();
+        }, 2600);
+    }
+    
+    function handleSubmit() {
+        if (!gameActive) {
+            msgDiv.innerHTML = "⚠️ 游戏尚未开始，请先点击【开始】！";
+            return;
+        }
+        if (currentInputExpr.trim() === "") {
+            msgDiv.innerHTML = "📛 请输入算式再提交哟~";
+            return;
+        }
+        let expr = currentInputExpr;
+        let evalRes = evaluateUserExpression(expr);
+        if (!evalRes.valid) {
+            msgDiv.innerHTML = `❌ 算式无效: ${evalRes.error}`;
+            showSadFeedback();
+            sessionTotalSubmits++;
+            return;
+        }
+        let resultValue = evalRes.value;
+        if (Math.abs(resultValue - 24) < 0.0001) {
+            if (!checkUsedNumbers(expr, currentNumbers)) {
+                let sampleSol = getSimpleSolution(currentNumbers);
+                msgDiv.innerHTML = `⚠️ 数字必须用 ${currentNumbers.join(',')} 每个一次。 ${sampleSol ? "例如: "+sampleSol : ""}`;
+                showSadFeedback();
+                sessionTotalSubmits++;
+                return;
+            }
+            msgDiv.innerHTML = `🎉🎉🎉 完全正确！ 你真棒！ 🎉🎉🎉`;
+            showGreatFeedback();
+            correctAndNext();
+        } else {
+            let sampleSolution = getSimpleSolution(currentNumbers);
+            let bigMsg = `❌ 结果是 ${resultValue.toFixed(2)}，不等于24。`;
+            if(sampleSolution) bigMsg += ` 💡 参考: ${sampleSolution}`;
+            msgDiv.innerHTML = bigMsg;
+            showSadFeedback();
+            sessionTotalSubmits++;
+        }
+    }
+    
+    function nextQuestion() {
+        if (!gameActive) {
+            msgDiv.innerHTML = "🔔 请先开始游戏~";
+            return;
+        }
+        currentQuestionId++;
+        questionCountSpan.innerText = currentQuestionId;
+        refreshQuestion();
+        msgDiv.innerHTML = "⏩ 已换到下一题，继续挑战！";
+        clearFeedback();
+    }
+    
+    function startGame() {
+        if (gameActive) endGameAndSave();
+        if (timerInterval) clearInterval(timerInterval);
+        gameActive = true;
+        currentQuestionId = 1;
+        sessionTotalSubmits = 0;
+        sessionCorrectCount = 0;
+        sessionStartTime = Date.now();
+        startTimestamp = sessionStartTime;
+        usedQuestions = []; // 重置已出题记录
+        questionCountSpan.innerText = currentQuestionId;
+        startTimer();
+        currentNumbers = generateValidNumbers();
+        updateCards(currentNumbers);
+        currentInputExpr = "";
+        formulaPreviewDiv.innerHTML = `<span>📝 输入算式...</span>`;
+        msgDiv.innerHTML = "🎈 游戏开始！输入算式并提交！数字1-10，除法必须能整除";
+        clearFeedback();
+    }
+    
+    function endGameAndSave() {
+        if (!gameActive && startTimestamp === null) return;
+        if (gameActive) {
+            gameActive = false;
+            stopTimer();
+        }
+        if (sessionStartTime) saveCurrentSession();
+        let elapsedSec = startTimestamp ? Math.floor((Date.now() - startTimestamp) / 1000) : 0;
+        let timeStr = formatTime(elapsedSec);
+        let accuracy = sessionTotalSubmits === 0 ? 0 : (sessionCorrectCount / sessionTotalSubmits * 100).toFixed(1);
+        msgDiv.innerHTML = `🏁 结束。 答题 ${sessionTotalSubmits} 题，正确 ${sessionCorrectCount} 题，正确率 ${accuracy}%，用时 ${timeStr}`;
+        sessionStartTime = null;
+        startTimestamp = null;
+    }
+    
+    function endGame() {
+        if (!gameActive && startTimestamp === null) {
+            msgDiv.innerHTML = "ℹ️ 还没有开始游戏呢~";
+            return;
+        }
+        endGameAndSave();
+    }
+    
+    function showHistory() {
+        const historyDiv = document.getElementById('historyList');
+        if (sessionHistory.length === 0) {
+            historyDiv.innerHTML = '<div class="history-item">暂无游戏记录，完成游戏后点击“结束”即可保存</div>';
+        } else {
+            let html = '';
+            sessionHistory.forEach(rec => {
+                html += `<div class="history-item">
+                            <strong>📅 ${rec.date}</strong><br>
+                            答题数: ${rec.total} &nbsp;|&nbsp; 正确: ${rec.correct}<br>
+                            正确率: ${rec.accuracy}% &nbsp;|&nbsp; 用时: ${formatTime(rec.duration)}
+                         </div>`;
+            });
+            historyDiv.innerHTML = html;
+        }
+        document.getElementById('historyModal').style.display = 'flex';
+    }
+    
+    function appendToInput(val) {
+        if (!gameActive) {
+            msgDiv.innerHTML = "🔔 请先点击【开始】再输入";
+            return;
+        }
+        currentInputExpr += val;
+        formulaPreviewDiv.innerHTML = `<span>📝 ${currentInputExpr}</span>`;
+    }
+    function clearInput() {
+        currentInputExpr = "";
+        formulaPreviewDiv.innerHTML = `<span>📝 等待输入...</span>`;
+    }
+    function deleteLast() {
+        currentInputExpr = currentInputExpr.slice(0, -1);
+        formulaPreviewDiv.innerHTML = `<span>📝 ${currentInputExpr || "⌨️ 继续输入"}</span>`;
+    }
+    
+    function bindEvents() {
+        document.getElementById('startGameBtn').onclick = startGame;
+        document.getElementById('endGameBtn').onclick = endGame;
+        document.getElementById('submitBtn').onclick = handleSubmit;
+        document.getElementById('nextBtn').onclick = nextQuestion;
+        document.getElementById('showHistoryBtn').onclick = showHistory;
+        document.getElementById('closeHistoryBtn').onclick = () => document.getElementById('historyModal').style.display = 'none';
+        document.querySelectorAll('.key-btn[data-val]').forEach(btn => {
+            btn.addEventListener('click', () => appendToInput(btn.getAttribute('data-val')));
+        });
+        document.getElementById('delBtn').onclick = deleteLast;
+        document.getElementById('clearBtn').onclick = clearInput;
+        window.onclick = (e) => {
+            if(e.target === document.getElementById('historyModal')) document.getElementById('historyModal').style.display = 'none';
+        };
+    }
+    
+    loadHistoryFromStorage();
+    bindEvents();
+    gameActive = false;
+    updateCards([4,7,8,8]);
+    formulaPreviewDiv.innerHTML = `<span>🌟 点击【开始】挑战24点（1-10，整数运算）</span>`;
+</script>
+</body>
+</html>
